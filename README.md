@@ -6,7 +6,7 @@ A birthday letter that opens on screen, drawn entirely out of small words, with 
 
 [![A pink envelope made of words, titled "A letter for you Malaika"](preview.png)](https://kn1ghtfreak.github.io/Happy-Birthday-Malaika/)
 
-An envelope opens, the letter rises out of it, and the words turn into a flower. It takes about 15 seconds, then stays on the last scene.
+An envelope opens, the letter rises out of it, and the words turn into a flower. It takes about 15 seconds. Then the view moves close to the flower and back, and stays on the last scene.
 
 ## Controls
 
@@ -17,7 +17,7 @@ An envelope opens, the letter rises out of it, and the words turn into a flower.
 | Zoom | Pinch | Mouse wheel, or `+` / `-` |
 | Move around while zoomed in | Drag | Drag |
 | Jump in / back out | Double-tap | Double-click (`0` also resets) |
-| Watch it again | Refresh the page | Refresh the page |
+| Watch it again | Tap ↻ in the top-right corner at the end | Click ↻ in the top-right corner at the end |
 
 Browsers usually block sound until someone taps. When that happens the closed envelope waits with "tap to open", so the music always starts with the letter.
 
