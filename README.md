@@ -12,14 +12,14 @@ An envelope opens, the letter rises out of it, and the words turn into a flower.
 
 | Action | Phone | Computer |
 |---|---|---|
-| Open the letter (if it is waiting) | Tap | Click or Space |
+| Open the letter | Tap | Click or Space |
 | Pause or continue the letter and music | Tap | Click or Space |
 | Zoom | Pinch | Mouse wheel, or `+` / `-` |
 | Move around while zoomed in | Drag | Drag |
 | Jump in / back out | Double-tap | Double-click (`0` also resets) |
 | Watch it again | Tap ↻ in the top-right corner at the end | Click ↻ in the top-right corner at the end |
 
-Browsers usually block sound until someone taps. When that happens the closed envelope waits with "tap to open", so the music always starts with the letter.
+The closed envelope always waits with "tap to open". The first tap starts the letter and the music together.
 
 ## Change the words
 
