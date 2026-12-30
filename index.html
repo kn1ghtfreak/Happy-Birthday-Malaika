@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 body { margin: 0; height: 100dvh; background: #000; display: grid; place-items: center; overflow: hidden }
-canvas { width: min(100vw, 56.25dvh); height: auto; display: block }
+canvas { width: 100vw; height: 100dvh; display: block }
 </style>
 <body>
 <script type="module">
@@ -2214,12 +2214,12 @@ var CL = [
   [1, 0.93, 0.95],
   [0.86, 0.12, 0.3],
 ];
-var cloud = (o, n, hole, zr, k = 1) => {
+var cloud = (o, n, hole, zr, k = 1, side) => {
   let g = 0;
   while (g < n) {
     const z = rr(zr[0], zr[1]),
       w = 1 + Math.max(0, -z) * 0.16,
-      x = rr(-2.9, 2.9) * w,
+      x = (side ? rr(...side) * (R() < 0.5 ? -1 : 1) : rr(-2.9, 2.9)) * w,
       y = rr(-3.3, 3.3) * w;
     if (
       Math.hypot(x / hole[0], (y - hole[2]) / hole[1]) <
@@ -2914,6 +2914,21 @@ var tall = (k, ax, tre) => {
       leaf(o, mv(b, e, 0.72), [s * 0.45, 1, 0.25], 0.5, 0.034);
       leaf(o, mv(b, e, 0.72), [s * 0.65, -0.7, 0.45], 0.5, 0.034);
     }
+  // the rest of the stem, down to the bottom edge of tall phone screens
+  if (tre)
+    stem(
+      o,
+      [
+        [-0.02, -4.4, -0.1],
+        [-0.01, -5.4, -0.1],
+        [0, -6.4, -0.1],
+        [0, -7.4, -0.1],
+      ],
+      0.06,
+      7,
+      0.044,
+      GR,
+    );
   return o;
 };
 var K = {
@@ -3637,19 +3652,12 @@ var need = (n) => {
 var WW = 2160;
 var HH = 3840;
 var SC = 0.5;
-cv.width = WW * SC;
-cv.height = HH * SC;
+var WIDE = 1; // how many times wider than the 9:16 design the window is
 var out = document.createElement("canvas");
-out.width = WW * SC;
-out.height = HH * SC;
 var X = out.getContext("2d", { alpha: false });
 var gs = document.createElement("canvas");
-gs.width = 270;
-gs.height = 480;
 var GX = gs.getContext("2d");
 var g3 = document.createElement("canvas");
-g3.width = 270;
-g3.height = 480;
 var GY = g3.getContext("2d");
 var cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 var sm = (a, b, x) => {
@@ -3680,7 +3688,7 @@ var fly = (T, n = 1) =>
     G.set([0, 0, 0, n], (24 + i) * 4);
     O.set(
       [
-        p.x + 0.22 * Math.sin(T * 0.7 + i * 2),
+        p.x * (1 + (WIDE - 1) * 0.85) + 0.22 * Math.sin(T * 0.7 + i * 2),
         y,
         p.z + 0.15 * Math.cos(T * 0.5 + i),
         T * p.r + i * 2,
@@ -3733,7 +3741,7 @@ var shot = (T, s, o = {}) => {
   X.filter = "none";
   X.drawImage(cv, 0, 0, WW, HH);
   GX.globalCompositeOperation = "source-over";
-  GX.drawImage(cv, 0, 0, 270, 480);
+  GX.drawImage(cv, 0, 0, gs.width, gs.height);
   GY.globalCompositeOperation = "source-over";
   if (SOFT) {
     GY.filter = "blur(7px) brightness(1.55) saturate(1.45)";
@@ -3753,7 +3761,7 @@ var shot = (T, s, o = {}) => {
     g.addColorStop(1, `rgba(${o.col},0)`);
     X.save();
     X.translate(WW / 2, cy);
-    X.scale(WW * 0.72, HH * 0.44);
+    X.scale(2160 * 0.72, HH * 0.44);
     X.fillStyle = g;
     X.fillRect(-2, -2, 4, 4);
     X.restore();
@@ -3980,14 +3988,27 @@ var letter = () => {
 var MOON = document.createElement("canvas");
 var SOFT = "filter" in CanvasRenderingContext2D.prototype;
 var g4 = document.createElement("canvas");
-g4.width = 68;
-g4.height = 120;
 var G4 = g4.getContext("2d");
+// the scene always has the shape of the window, so it fills all of it
+var size = () => {
+  const asp = (innerWidth || 1080) / (innerHeight || 1920);
+  WW = asp > 0.5625 ? Math.round(3840 * asp) : 2160;
+  HH = asp > 0.5625 ? 3840 : Math.round(2160 / asp);
+  WIDE = Math.max(1, asp / 0.5625);
+  SC = Math.min(0.5, Math.sqrt(3.7e6 / (WW * HH))); // keeps big windows smooth
+  cv.width = out.width = Math.round(WW * SC);
+  cv.height = out.height = Math.round(HH * SC);
+  gs.width = g3.width = Math.round(WW / 8);
+  gs.height = g3.height = Math.round(HH / 8);
+  g4.width = Math.round(WW / 32);
+  g4.height = Math.round(HH / 32);
+  X.setTransform(out.width / WW, 0, 0, out.height / HH, 0, 0);
+};
 var blurry = () => {
   G4.imageSmoothingQuality = "high";
-  G4.drawImage(gs, 0, 0, 68, 120);
+  G4.drawImage(gs, 0, 0, g4.width, g4.height);
   GY.imageSmoothingQuality = "high";
-  GY.drawImage(g4, 0, 0, 270, 480);
+  GY.drawImage(g4, 0, 0, g3.width, g3.height);
   GY.globalCompositeOperation = "lighter";
   GY.globalAlpha = 0.55;
   for (const [x, y] of [
@@ -3997,12 +4018,13 @@ var blurry = () => {
     [0, 5],
   ]) {
     GY.globalAlpha = 0.16;
-    GY.drawImage(g4, x, y, 270, 480);
+    GY.drawImage(g4, x, y, g3.width, g3.height);
   }
   GY.globalAlpha = 1;
   GY.globalCompositeOperation = "source-over";
 };
-X.scale(SC, SC);
+size();
+addEventListener("resize", size);
 document.body.append(out);
 await Promise.all(
   [
@@ -4024,6 +4046,9 @@ few = SETS.few;
 var envelope = envW();
 seed = 77;
 var page = letter();
+// more floating words to the left and right, for wide windows
+var sides = [];
+cloud(sides, 2200, [1.7, 1.45, 0.15], [-9, 3], 0.9, [2.9, 7.2]);
 ["env0", "env1"].forEach((k, n) =>
   shape(k, [
     ...envelope[n].map((w, i, a) => {
@@ -4036,6 +4061,7 @@ var page = letter();
         : w;
     }),
     ...page,
+    ...sides,
   ]),
 );
 need("s:wine");
